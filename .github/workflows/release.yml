@@ -1,0 +1,54 @@
+name: Release
+
+# Push a tag like v0.2.0 to publish a new version:
+#  - builds the Rust code to WebAssembly and zips the extension,
+#  - attaches page-insights-extension.zip to a GitHub release,
+#  - uploads it to the Chrome Web Store, if the store secrets are set (see
+#    README). Chrome then updates everyone's copy by itself.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  extension:
+    runs-on: ubuntu-latest
+    env:
+      EXTENSION_ID: ${{ secrets.EXTENSION_ID }}
+      PUBLISHER_ID: ${{ secrets.PUBLISHER_ID }}
+      CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+      CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+      REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Test the Rust code
+        run: cargo test --manifest-path page-insights-core/Cargo.toml
+
+      - name: Build the WebAssembly
+        run: sh build.sh
+
+      - name: Use the tag as the version number
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          jq --arg v "$VERSION" '.version = $v' extension/manifest.json > manifest.tmp
+          mv manifest.tmp extension/manifest.json
+
+      - name: Zip the extension
+        run: cd extension && zip -r ../page-insights-extension.zip .
+
+      - name: Publish the GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: page-insights-extension.zip
+          generate_release_notes: true
+
+      - name: Upload to the Chrome Web Store
+        if: env.REFRESH_TOKEN != '' && env.EXTENSION_ID != ''
+        run: npx --yes chrome-webstore-upload-cli@4 --source page-insights-extension.zip

@@ -1,0 +1,20 @@
+[package]
+name = "page-insights-core"
+version = "0.1.0"
+edition = "2021"
+description = "Text analysis for the Page Insights Chrome extension, compiled to WebAssembly."
+publish = false
+
+# No dependencies on purpose: building only needs Rust itself plus the
+# wasm32-unknown-unknown target, nothing else to install.
+
+[lib]
+# cdylib -> the .wasm file Chrome loads; rlib -> lets `cargo test` run natively.
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

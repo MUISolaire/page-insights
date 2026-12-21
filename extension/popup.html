@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Page Insights</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icons/icon32.png" alt="" width="20" height="20">
+      <h1>Page Insights</h1>
+      <span id="source" class="badge" hidden></span>
+    </div>
+    <p id="page-title" class="page-title"></p>
+  </header>
+
+  <main>
+    <p id="status" class="status">Reading the page…</p>
+
+    <section id="results" hidden>
+      <div class="stats">
+        <div class="stat"><span class="value" id="words">–</span><span class="label">Words</span></div>
+        <div class="stat"><span class="value" id="reading">–</span><span class="label">Reading time</span></div>
+        <div class="stat"><span class="value" id="sentences">–</span><span class="label">Sentences</span></div>
+        <div class="stat"><span class="value" id="unique">–</span><span class="label">Unique words</span></div>
+      </div>
+
+      <div class="readability">
+        <div class="row">
+          <span class="section-label">Readability</span>
+          <span><strong id="flesch">–</strong> <span id="readability-label" class="muted"></span></span>
+        </div>
+        <div class="meter" aria-hidden="true"><div id="meter-fill" class="meter-fill"></div></div>
+        <p class="hint">Flesch reading ease, 0 – 100. Higher is easier; best for English text.</p>
+      </div>
+
+      <div class="keywords">
+        <span class="section-label">Top keywords</span>
+        <ol id="keywords"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="timing">Rust → WebAssembly</span>
+    <button id="refresh" type="button" title="Analyse again">Re-analyse</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
